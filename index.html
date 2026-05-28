@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AEFD | Audio-Based Engine Failure Detection</title>
+<meta content="AI-driven acoustic diagnostics for engine health. Hear the trouble before it breaks with instant fault detection from a 10-second clip." name="description"/>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Montserrat:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                "surface-tint": "#386188",
+                "inverse-surface": "#2f3131",
+                "primary-fixed": "#cfe5ff",
+                "tertiary-fixed-dim": "#f9ba7e",
+                "on-surface-variant": "#42474e",
+                "on-primary-fixed": "#001d34",
+                "tertiary-container": "#593100",
+                "surface-container-highest": "#e2e2e2",
+                "on-tertiary-fixed-variant": "#673d0a",
+                "on-secondary-fixed": "#281800",
+                "surface-container-low": "#f3f3f3",
+                "on-background": "#1a1c1c",
+                "secondary-fixed-dim": "#ffba44",
+                "on-secondary-fixed-variant": "#614000",
+                "surface-bright": "#f9f9f9",
+                "surface": "#f9f9f9",
+                "on-error": "#ffffff",
+                "tertiary": "#3a1e00",
+                "outline": "#72777f",
+                "secondary-container": "#ffb21d",
+                "on-primary": "#ffffff",
+                "surface-dim": "#dadada",
+                "background": "#f9f9f9",
+                "error": "#ba1a1a",
+                "secondary-fixed": "#ffddaf",
+                "on-tertiary-container": "#d49960",
+                "on-surface": "#1a1c1c",
+                "surface-container-high": "#e8e8e8",
+                "primary-container": "#0a3d62",
+                "tertiary-fixed": "#ffdcbf",
+                "primary": "#002743",
+                "on-primary-container": "#80a8d3",
+                "on-secondary": "#ffffff",
+                "inverse-primary": "#a2caf7",
+                "surface-container-lowest": "#ffffff",
+                "secondary": "#805600",
+                "inverse-on-surface": "#f1f1f1",
+                "on-secondary-container": "#6b4800",
+                "on-error-container": "#93000a",
+                "surface-container": "#eeeeee",
+                "primary-fixed-dim": "#a2caf7",
+                "on-tertiary-fixed": "#2d1600",
+                "outline-variant": "#c2c7cf",
+                "on-primary-fixed-variant": "#1d496f",
+                "on-tertiary": "#ffffff",
+                "error-container": "#ffdad6",
+                "surface-variant": "#e2e2e2"
+            },
+            "borderRadius": {
+                "DEFAULT": "0.125rem",
+                "lg": "0.25rem",
+                "xl": "0.5rem",
+                "full": "0.75rem"
+            },
+            "spacing": {
+                "xs": "8px",
+                "gutter": "24px",
+                "sm": "16px",
+                "margin-desktop": "48px",
+                "lg": "40px",
+                "margin-mobile": "16px",
+                "xl": "64px",
+                "base": "4px",
+                "md": "24px"
+            },
+            "fontFamily": {
+                "mono-data": ["monospace"],
+                "headline-lg-mobile": ["Montserrat"],
+                "headline-sm": ["Montserrat"],
+                "headline-md": ["Montserrat"],
+                "label-md": ["Inter"],
+                "headline-xl": ["Montserrat"],
+                "body-md": ["Inter"],
+                "body-lg": ["Inter"],
+                "headline-lg": ["Montserrat"]
+            },
+            "fontSize": {
+                "mono-data": ["14px", {"lineHeight": "1.4", "fontWeight": "500"}],
+                "headline-lg-mobile": ["32px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                "headline-sm": ["24px", {"lineHeight": "1.3", "fontWeight": "600"}],
+                "headline-md": ["32px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                "label-md": ["14px", {"lineHeight": "1.4", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                "headline-xl": ["56px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                "headline-lg": ["48px", {"lineHeight": "1.2", "letterSpacing": "-0.01em", "fontWeight": "700"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .focus-visible:focus {
+            outline: 2px solid #F0A500;
+            outline-offset: 2px;
+        }
+        .waveform-bg {
+            background-image: linear-gradient(to right, rgba(128, 168, 211, 0.1) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(128, 168, 211, 0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(8px);
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface font-body-md antialiased">
+<!-- Top Navigation Bar -->
+<header class="bg-surface sticky top-0 z-50 border-b border-outline-variant">
+<div class="flex justify-between items-center h-16 px-gutter max-w-[1280px] mx-auto w-full">
+<div class="font-headline-sm text-headline-sm font-bold text-primary">AEFD</div>
+<nav class="hidden md:flex items-center gap-xl">
+<a class="font-label-md text-label-md text-primary border-b-2 border-primary pb-1 transition-colors" href="#">Features</a>
+<a class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors" href="#">How It Works</a>
+<a class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors" href="#">Testimonials</a>
+<a class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors" href="#">Pricing</a>
+</nav>
+<button class="bg-primary-container text-on-primary-container px-sm py-xs font-label-md text-label-md rounded hover:opacity-90 active:scale-95 duration-100 transition-all">
+                Join Beta
+            </button>
+</div>
+</header>
+<main>
+<!-- Hero Section -->
+<section class="relative h-[85vh] min-h-[600px] flex items-center overflow-hidden">
+<div class="absolute inset-0 z-0">
+<div class="absolute inset-0 bg-black/45 z-10"></div>
+<img alt="Engine with waveform overlay" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDDxetbh5oNQpuTaRZn3bUDIppTQHLLx7jQOGRu7SbqoIriv3CAazuL-9O2zpoCZEYJBOVNBmIIJazQYfs4kp-4Im6JTdB1daEm4fNsur4oXkRzwUnHHv2fz8HgGGv3zVKO99onvJN0uCOTY_x26QU2iJsRa8UYZlif2Evxs7RVBadsXWUDDn5AzwRGiCxnghzLGblrx3Hop0Ptc_84afpGhMslAZKgdTg5hAfYiK9ZTb-8MDKX3FbqmbR9FGINoh6CzdIgjTbt8a4"/>
+</div>
+<div class="relative z-20 max-w-[1280px] mx-auto px-margin-desktop w-full">
+<div class="max-w-2xl">
+<h1 class="font-headline-xl text-headline-lg-mobile md:text-headline-xl text-white mb-sm">
+                        Hear the Trouble Before It Breaks – Instant Engine Fault Detection from a 10-Second Clip.
+                    </h1>
+<p class="font-body-lg text-body-lg text-[#E0E0E0] mb-lg leading-relaxed">
+                        Upload a quick recording of your engine, let our AI listen, and receive a reliable fault-alert in seconds – no tools, no trips to the shop.
+                    </p>
+<div class="flex flex-wrap items-center gap-md">
+<button class="bg-[#F0A500] text-white px-xl py-sm font-label-md text-label-md rounded-lg shadow-lg hover:brightness-110 active:scale-95 transition-all" data-event-id="cta_hero_early_access">
+                            Get Early Access
+                        </button>
+<a class="text-white font-label-md text-label-md underline underline-offset-8 hover:text-secondary-fixed transition-colors" data-event-id="cta_hero_watch_demo" href="#">
+                            Watch Demo
+                        </a>
+</div>
+</div>
+</div>
+<!-- Atmospheric Oscillation Element -->
+<div class="absolute bottom-0 left-0 w-full h-32 bg-gradient-to-t from-background to-transparent z-20"></div>
+</section>
+<!-- How It Works Section -->
+<section class="py-xl bg-surface-container-lowest waveform-bg">
+<div class="max-w-[1280px] mx-auto px-margin-desktop">
+<div class="text-center mb-xl">
+<span class="text-primary font-label-md text-label-md uppercase tracking-widest">Process</span>
+<h2 class="font-headline-lg text-headline-md text-primary mt-xs">Simple 3-Step Diagnostics</h2>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-md relative">
+<!-- Connector line for desktop -->
+<div class="hidden md:block absolute top-1/2 left-0 w-full h-[1px] bg-outline-variant -translate-y-1/2 z-0"></div>
+<!-- Step 1 -->
+<div class="relative z-10 bg-white p-md border border-[#EAEAEA] rounded-lg shadow-sm hover:border-primary transition-colors group">
+<div class="w-12 h-12 bg-primary-container text-on-primary-container flex items-center justify-center rounded-full mb-sm group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined">mic</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-primary mb-xs">1. Record</h3>
+<p class="text-on-surface-variant">Hold your phone near the open hood while the engine is idling. 10 seconds is all we need.</p>
+</div>
+<!-- Step 2 -->
+<div class="relative z-10 bg-white p-md border border-[#EAEAEA] rounded-lg shadow-sm hover:border-primary transition-colors group">
+<div class="w-12 h-12 bg-primary-container text-on-primary-container flex items-center justify-center rounded-full mb-sm group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined">upload_file</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-primary mb-xs">2. Upload</h3>
+<div class="mt-xs p-xs border-2 border-dashed border-outline-variant rounded flex items-center justify-center bg-surface-container-low text-label-md font-label-md text-on-surface-variant">
+                            Drop audio file here
+                        </div>
+</div>
+<!-- Step 3 -->
+<div class="relative z-10 bg-white p-md border border-[#EAEAEA] rounded-lg shadow-sm hover:border-primary transition-colors group">
+<div class="w-12 h-12 bg-secondary-container text-on-secondary-container flex items-center justify-center rounded-full mb-sm group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined">check_circle</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-primary mb-xs">3. Get Result</h3>
+<p class="text-on-surface-variant font-medium text-secondary">Fault detected in &lt; 5 sec</p>
+<p class="text-sm mt-xs text-on-surface-variant">Instant breakdown of potential component failures with confidence scores.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Features Bento Grid -->
+<section class="py-xl px-margin-desktop max-w-[1280px] mx-auto">
+<div class="grid grid-cols-1 md:grid-cols-4 gap-md">
+<div class="md:col-span-2 md:row-span-2 bg-primary-container p-xl rounded-lg text-on-primary flex flex-col justify-end min-h-[400px]">
+<span class="material-symbols-outlined text-4xl mb-md">analytics</span>
+<h3 class="font-headline-lg text-headline-md mb-sm">AI-Driven Anomaly Detection</h3>
+<p class="text-on-primary-container mb-md">Our neural network is trained on 50,000+ recordings of specific mechanical failures, ensuring 99.2% accuracy in acoustic diagnostics.</p>
+<button class="self-start border-2 border-primary-fixed text-primary-fixed px-md py-xs font-label-md rounded hover:bg-primary-fixed hover:text-primary transition-all" data-event-id="feature_hover_ai_driven">Explore Tech</button>
+</div>
+<div class="bg-surface-container p-md border border-outline-variant rounded-lg hover:shadow-md transition-shadow">
+<span class="material-symbols-outlined text-primary mb-sm">hardware</span>
+<h3 class="font-headline-sm text-headline-sm text-primary mb-xs text-sm">No Hardware Required</h3>
+<p class="text-sm text-on-surface-variant mb-md">Eliminate the need for expensive OBD-II scanners or specialized microphones.</p>
+<button class="border-2 border-primary text-primary px-sm py-base text-xs font-label-md rounded hover:bg-primary hover:text-white transition-all" data-event-id="feature_hover_no_hardware">Learn More</button>
+</div>
+<div class="bg-surface-container p-md border border-outline-variant rounded-lg hover:shadow-md transition-shadow">
+<span class="material-symbols-outlined text-primary mb-sm">description</span>
+<h3 class="font-headline-sm text-headline-sm text-primary mb-xs text-sm">Instant Actionable Report</h3>
+<p class="text-sm text-on-surface-variant mb-md">Receive a PDF report detailing the likely cause and estimated repair severity.</p>
+<button class="border-2 border-primary text-primary px-sm py-base text-xs font-label-md rounded hover:bg-primary hover:text-white transition-all" data-event-id="feature_hover_report">View Sample</button>
+</div>
+<div class="md:col-span-2 bg-secondary-fixed p-md border border-outline-variant rounded-lg flex items-center justify-between">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-secondary-fixed-variant mb-xs">Secure &amp; Private</h3>
+<p class="text-on-secondary-fixed-variant opacity-80 max-w-sm">Your audio data is encrypted and deleted immediately after processing. We value your privacy as much as your car's health.</p>
+</div>
+<span class="material-symbols-outlined text-4xl text-on-secondary-fixed-variant opacity-50">shield</span>
+</div>
+</div>
+</section>
+<!-- Testimonials Carousel (Simplified static view) -->
+<section class="py-xl bg-surface-dim">
+<div class="max-w-[1280px] mx-auto px-margin-desktop">
+<div class="flex justify-between items-end mb-xl">
+<div>
+<h2 class="font-headline-lg text-headline-md text-primary">Trusted by Professionals</h2>
+<p class="text-on-surface-variant">See why top mechanics and fleet managers trust AEFD.</p>
+</div>
+<div class="flex gap-xs">
+<button class="w-10 h-10 rounded-full border border-primary text-primary flex items-center justify-center hover:bg-primary hover:text-white transition-colors">
+<span class="material-symbols-outlined">chevron_left</span>
+</button>
+<button class="w-10 h-10 rounded-full border border-primary text-primary flex items-center justify-center hover:bg-primary hover:text-white transition-colors">
+<span class="material-symbols-outlined">chevron_right</span>
+</button>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-md">
+<div class="bg-white p-md rounded shadow-sm border border-outline-variant">
+<p class="italic text-on-surface-variant mb-md text-sm">"AEFD flagged a rod knock 3 weeks before it became audible to the naked ear. Saved my client an entire engine swap."</p>
+<div class="flex items-center gap-sm">
+<img class="w-10 h-10 rounded-full object-cover" data-alt="A portrait of a professional automotive technician in a clean blue workshop environment. The lighting is bright and industrial, reflecting a modern workspace. He is smiling slightly, conveying confidence and mastery of his craft." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBxBPOnoamj9BA3cocqjyv4R8WotJG6UfHI46Jy7lVmiW9Ldkf9lenPxbP5MbTCruRJsZoJTVB1TO8Q0EYCbU_Iu-6sPpb4a8Rqnb6dH6UUfszdfiutwU5i6MHJ9zMrb4g10onNnzqQhE3jQ5D-Yp4KEipowG37zN-wwFakHU4gdYcydlCoVu2yoZTdqRyRzyWxqLQF6HeZMBq8WhoecNCSfwDn_Oe4A9GnMNLav08yXKRy8jauqlKoDwpKxJ0qMy5AsCwt7BDiDqA"/>
+<div>
+<p class="font-label-md text-label-md text-primary">Marcus Thorne</p>
+<p class="text-xs text-on-surface-variant">Master Technician</p>
+</div>
+</div>
+</div>
+<div class="bg-white p-md rounded shadow-sm border border-outline-variant">
+<p class="italic text-on-surface-variant mb-md text-sm">"Incredible tool for pre-purchase inspections. I don't buy a used fleet vehicle without running an AEFD scan first."</p>
+<div class="flex items-center gap-sm">
+<img class="w-10 h-10 rounded-full object-cover" data-alt="A close-up portrait of a middle-aged male fleet manager wearing a professional polo shirt. He has a focused and reliable expression, standing against a blurred background of a logistics hub. High-key lighting for a professional look." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBWTIaC2QOag7AMlQ_HiOSc-jkEJ_KUdWrgiS4_d73GYKllBoBSbrnlUHcahE5f3JR9mqugBunQt9VMbdLFNR60FvGWlHBGmsMFnGJJs8N4lBKuZCGpUj1B67oEKv-zgUVAJU_fxu3bkbsRtXjGKGx4ybZ1EJe0bd4LMFg5kk2YIyr9wf8h4KznrGODNkHtt1BZeGL8rLFMrYqjmG2LsaLWucY_vg5iHlNN2aJnv7a7nnWoi0UCnTkKw_qyNwNI6K6-J2FkuDIeMLk"/>
+<div>
+<p class="font-label-md text-label-md text-primary">Sarah Jenkins</p>
+<p class="text-xs text-on-surface-variant">Fleet Operations Director</p>
+</div>
+</div>
+</div>
+<div class="bg-white p-md rounded shadow-sm border border-outline-variant">
+<p class="italic text-on-surface-variant mb-md text-sm">"The waveform visualization is a game changer. It bridges the gap between mechanical intuition and data-driven proof."</p>
+<div class="flex items-center gap-sm">
+<img class="w-10 h-10 rounded-full object-cover" data-alt="A professional portrait of an automotive engineer in a high-tech lab setting. The environment is filled with monitors displaying complex data. The lighting is cool-toned and cinematic, emphasizing technical precision." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBZhDa-c_6tw-eMqusAzYPUx367B3KM24L7Ynx_r1FdAT23IBOD_VXt-MDbKzJqJz_Ky6bWfa9CMGr8gDN3Ykw5eaVONk4h6P6YsitnOzI5v94bUQgMzevXu005C1li2PcS4R_ypGWzfweaqHUn6my4S5oOa-1ai1qWwQ42C9XI-bNTG1VMrN7Av_z8C6mC5BqJamMDCpobLQPKedeJUw-aqO5p0X-3oEVRVxyMKVPrNIxiAy4RPQem5ItYVMeqN9VI8R2b9wCrFxc"/>
+<div>
+<p class="font-label-md text-label-md text-primary">Dr. Elias Vance</p>
+<p class="text-xs text-on-surface-variant">Automotive Systems Engineer</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Trust Badges -->
+<div class="mt-xl flex flex-wrap justify-center items-center gap-xl opacity-40 grayscale">
+<span class="font-headline-sm text-headline-sm font-extrabold tracking-tighter">MOTOR TREND</span>
+<span class="font-headline-sm text-headline-sm font-extrabold tracking-tighter">AUTO WEEK</span>
+<span class="font-headline-sm text-headline-sm font-extrabold tracking-tighter">CAR&amp;DRIVER</span>
+<span class="font-headline-sm text-headline-sm font-extrabold tracking-tighter">ROAD&amp;TRACK</span>
+</div>
+</div>
+</section>
+<!-- Pricing Preview & Email Capture -->
+<section class="py-xl relative">
+<div class="absolute inset-0 z-0 opacity-5 waveform-bg"></div>
+<div class="max-w-[800px] mx-auto px-margin-desktop relative z-10">
+<div class="bg-white border border-outline-variant rounded-lg overflow-hidden shadow-xl">
+<div class="bg-primary-container p-lg text-center">
+<h2 class="font-headline-md text-headline-md text-white mb-xs">Join the Diagnostic Revolution</h2>
+<div class="inline-block bg-secondary-container text-on-secondary-container px-md py-xs rounded font-label-md text-label-md">
+                            Beta pricing: $49 / month – unlimited diagnostics.
+                        </div>
+</div>
+<div class="p-lg">
+<form class="space-y-md">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-sm">
+<div>
+<label class="block font-label-md text-label-md text-on-surface-variant uppercase mb-xs">Email Address *</label>
+<input class="w-full border border-outline-variant p-sm focus:ring-2 focus:ring-primary focus:outline-none transition-all" placeholder="name@company.com" required="" type="email"/>
+</div>
+<div>
+<label class="block font-label-md text-label-md text-on-surface-variant uppercase mb-xs">Vehicle Make/Model</label>
+<input class="w-full border border-outline-variant p-sm focus:ring-2 focus:ring-primary focus:outline-none transition-all" placeholder="e.g. 2023 Ford F-150" type="text"/>
+</div>
+</div>
+<button class="w-full bg-[#F0A500] text-white font-headline-sm py-sm rounded hover:brightness-110 active:scale-[0.98] transition-all" data-event-id="form_signup_submitted" type="submit">
+                                Secure My Spot
+                            </button>
+<div class="text-center">
+<p class="text-[12px] text-on-surface-variant">No credit card required at this stage</p>
+</div>
+</form>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="bg-primary-container text-on-primary-container">
+<div class="grid grid-cols-1 md:grid-cols-4 gap-md px-margin-desktop py-xl max-w-[1280px] mx-auto w-full">
+<div class="md:col-span-1">
+<div class="font-headline-sm text-headline-sm font-bold text-on-primary mb-sm">AEFD</div>
+<p class="text-body-md text-on-primary-fixed-variant mb-md">Advancing mechanical mastery through acoustic intelligence.</p>
+<div class="flex gap-sm">
+<a class="w-8 h-8 flex items-center justify-center border border-on-primary-container rounded hover:bg-on-primary-container hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined text-sm">public</span>
+</a>
+<a class="w-8 h-8 flex items-center justify-center border border-on-primary-container rounded hover:bg-on-primary-container hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined text-sm">mail</span>
+</a>
+</div>
+</div>
+<div>
+<h4 class="font-label-md text-label-md text-on-primary mb-md uppercase">Product</h4>
+<ul class="space-y-xs">
+<li><a class="text-body-md hover:text-secondary-fixed transition-colors" href="#">Features</a></li>
+<li><a class="text-body-md hover:text-secondary-fixed transition-colors" href="#">API Docs</a></li>
+<li><a class="text-body-md hover:text-secondary-fixed transition-colors" href="#">Pricing</a></li>
+<li><a class="text-body-md hover:text-secondary-fixed transition-colors" href="#">Community</a></li>
+</ul>
+</div>
+<div>
+<h4 class="font-label-md text-label-md text-on-primary mb-md uppercase">Company</h4>
+<ul class="space-y-xs">
+<li><a class="text-body-md hover:text-secondary-fixed transition-colors" href="#">About</a></li>
+<li><a class="text-body-md hover:text-secondary-fixed transition-colors" href="#">Blog</a></li>
+<li><a class="text-body-md hover:text-secondary-fixed transition-colors" href="#">Contact</a></li>
+<li><a class="text-body-md hover:text-secondary-fixed transition-colors" href="#">FAQ</a></li>
+</ul>
+</div>
+<div>
+<h4 class="font-label-md text-label-md text-on-primary mb-md uppercase">Legal</h4>
+<ul class="space-y-xs">
+<li><a class="text-body-md hover:text-secondary-fixed transition-colors" href="#">Terms</a></li>
+<li><a class="text-body-md hover:text-secondary-fixed transition-colors" href="#">Privacy</a></li>
+</ul>
+</div>
+</div>
+<div class="max-w-[1280px] mx-auto px-margin-desktop py-md border-t border-on-primary-fixed-variant/20 text-center md:text-left">
+<p class="text-body-md text-on-primary-fixed-variant opacity-70">© 2024 AEFD. All rights reserved.</p>
+</div>
+</footer>
+<script>
+        // Micro-interactions for interaction feedback
+        document.querySelectorAll('button').forEach(button => {
+            button.addEventListener('mousedown', () => {
+                button.classList.add('scale-95');
+            });
+            button.addEventListener('mouseup', () => {
+                button.classList.remove('scale-95');
+            });
+            button.addEventListener('mouseleave', () => {
+                button.classList.remove('scale-95');
+            });
+        });
+
+        // Form Submission Logic
+        const form = document.querySelector('form');
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const btn = form.querySelector('button[type="submit"]');
+            const originalText = btn.innerText;
+            btn.innerText = "Processing...";
+            btn.disabled = true;
+            
+            setTimeout(() => {
+                btn.innerText = "Success! Access Granted";
+                btn.style.backgroundColor = "#4CAF50";
+                form.reset();
+                setTimeout(() => {
+                    btn.innerText = originalText;
+                    btn.style.backgroundColor = "";
+                    btn.disabled = false;
+                }, 3000);
+            }, 1500);
+        });
+    </script>
+</body></html>
